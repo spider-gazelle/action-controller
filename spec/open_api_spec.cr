@@ -169,6 +169,7 @@ describe ActionController::OpenAPI do
     paths_docs = ActionController::OpenAPI::KlassDoc.new("OpenAPIPaths", "routes the OpenAPI specs use\n\nchecks the document is valid")
     paths_docs.methods["listing"] = "lists the items\nincluding the hidden ones"
     paths_docs.methods["eink"] = "renders an e-ink display"
+    paths_docs.methods["listing_2"] = "lists more items\n \t\n    curl /listing_two\n    curl /listing_two?limit=5"
     paths = JSON.parse(ActionController::OpenAPI.generate_open_api_docs({"OpenAPIPaths" => paths_docs}, "title", "version").to_json)["paths"]
 
     it "summarises with the first line and describes with the rest" do
@@ -183,6 +184,11 @@ describe ActionController::OpenAPI do
       eink = paths["/openapi_paths/{tenant}/eink/{item_id}/{expires_after}"]["get"]
       eink["summary"].should eq "renders an e-ink display"
       eink.as_h.has_key?("description").should be_false
+    end
+
+    it "preserves indentation in a description that starts with a code block" do
+      listing = paths["/openapi_paths/{tenant}/listing_two"]["get"]
+      listing["description"].should eq "    curl /listing_two\n    curl /listing_two?limit=5"
     end
 
     it "inherits the doc comment of an ancestor's method" do

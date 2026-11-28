@@ -484,7 +484,9 @@ module ActionController::OpenAPI
   # :nodoc:
   def summary_and_description(docs : String) : Tuple(String, String?)
     summary, _, description = docs.strip.partition('\n')
-    {summary.strip, description.strip.presence}
+    # Remove blank lines without stripping the indentation of Markdown code blocks.
+    description = description.sub(/\A(?:[ \t]*\r?\n)+/, "")
+    {summary.strip, description.presence}
   end
 
   # :nodoc:
