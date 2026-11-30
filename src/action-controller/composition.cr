@@ -102,9 +102,6 @@ class ActionController::Composition
   end
 
   private def register_routes : Nil
-    @route_handler.isolate_path_params = explicit? || placements.any? do |placement|
-      self.class.join("/", placement.base) != self.class.join("/", placement.controller.base)
-    end
     @placements.each { |placement| placement.controller.register.call(self, placement.base) }
   end
 

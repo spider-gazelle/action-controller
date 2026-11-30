@@ -7,10 +7,6 @@ class ActionController::Router::RouteHandler
   # Used to validate additional endpoints before mutating the router.
   getter registered_routes : Set(Tuple(String, String)) = Set(Tuple(String, String)).new
 
-  # Explicit compositions isolate matched routes from upstream path bindings.
-  # Ordinary routers retain their historical static-route behavior.
-  property? isolate_path_params : Bool = false
-
   {% if LuckyRouter::Matcher(Int32).has_method?(:compile) %}
     @compiled_matcher = Atomic(LuckyRouter::CompiledMatcher(Tuple(Action, Bool))?).new(nil)
     @compile_lock = Mutex.new
@@ -23,13 +19,7 @@ class ActionController::Router::RouteHandler
       @compile_lock.synchronize do
         snapshot = @compiled_matcher.get(:acquire)
         unless snapshot
-          {% compiler = LuckyRouter::Matcher(Int32).methods.find { |method| method.name == "compile".id } %}
-          {% if compiler && compiler.args.any? { |arg| arg.name == "static_index".id } %}
-            # AC already provides the allocation-free exact static lookup.
-            snapshot = @matcher.compile(static_index: false)
-          {% else %}
-            snapshot = @matcher.compile
-          {% end %}
+          snapshot = @matcher.compile
           @compiled_matcher.set(snapshot, :release)
         end
         snapshot
@@ -38,7 +28,7 @@ class ActionController::Router::RouteHandler
   {% end %}
 
   # Build once after registration; direct HTTP handlers also compile lazily
-  # before their first non-static lookup. Adding routes invalidates the snapshot.
+  # before their first lookup. Adding routes invalidates the snapshot.
   def compile_routes : Nil
     {% if LuckyRouter::Matcher(Int32).has_method?(:compile) %}
       compiled_matcher
@@ -55,23 +45,16 @@ class ActionController::Router::RouteHandler
 
   def initialize
     @matcher = Matcher(Tuple(Action, Bool)).new
-    # keyed on {method, path} rather than a concatenation of the two so that
-    # lookups don't have to build a string on every request
-    @static_routes = {} of Tuple(String, String) => Tuple(Action, Bool)
   end
 
-  # Searches static routes before checking the matcher
   def search_route(method, req_path, context : HTTP::Server::Context) : Tuple(Action, Bool)?
-    if action = @static_routes[{method, req_path}]?
-      context.reset_route_params if isolate_path_params?
-      action
-    elsif match = match_route(method, req_path)
+    if match = match_route(method, req_path)
       context.route_params = match.params
       match.payload
     end
   end
 
-  private def match_route(method : String, path : String) : LuckyRouter::Match(Tuple(Action, Bool))?
+  private def match_route(method : String, path : String)
     {% if LuckyRouter::Matcher(Int32).has_method?(:compile) %}
       compiled_matcher.match(method, path)
     {% else %}
@@ -124,7 +107,6 @@ class ActionController::Router::RouteHandler
     self.class.optional_variants(path).each { |(variant, _)| add_path(method, variant, action) }
   end
 
-  # Determines if routes are static or require decomposition and stores them appropriately
   private def add_path(method : String, path : String, action : Tuple(Action, Bool))
     # Invalidate before mutation, including a registration that raises after
     # LuckyRouter has changed an implicit HEAD alias or an optional variant.
@@ -133,16 +115,5 @@ class ActionController::Router::RouteHandler
     {% end %}
     @matcher.add(method, path, action)
     @registered_routes << {method, path}
-
-    unless path.includes?(':') || path.includes?('*')
-      @static_routes[{method, path}] = action
-
-      # Add static routes with both trailing and non-trailing / chars
-      if path.ends_with? '/'
-        @static_routes[{method, path.rchop}] = action
-      else
-        @static_routes[{method, "#{path}/"}] = action
-      end
-    end
   end
 end

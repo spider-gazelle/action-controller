@@ -51,9 +51,14 @@ end
 
 private class CompositionUpstream
   include HTTP::Handler
+  include AC::Router
+
+  def initialize
+    get "/:tenant_id" { |context, _head| context }
+  end
 
   def call(context : HTTP::Server::Context)
-    context.route_params = {"tenant_id" => "99"}
+    route_handler.search_route("GET", "/99", context)
     call_next(context)
   end
 end
@@ -1070,16 +1075,13 @@ describe AC::Composition do
     response.headers["X-Tenant"].should eq "42"
   end
 
-  it "preserves ordinary routing behavior and isolates automatic mounted placements after cloning" do
+  it "clears upstream path parameters on static hits in ordinary and mounted compositions" do
     controller = AC::Composition.controllers.find!(&.name.==(CompositionFiltered.name))
     ordinary = AC::Composition.new([AC::Composition::Placement.new(controller, controller.base)], false)
-    ordinary.route_handler.isolate_path_params?.should be_false
-    ordinary.handler.route_handler.isolate_path_params?.should be_false
     upstream = CompositionUpstream.new
     upstream.next = ordinary
-    HotTopic.new(upstream).get("/composition/filtered?tenant_id=42").headers["X-Tenant"].should eq "99"
+    HotTopic.new(upstream).get("/composition/filtered?tenant_id=42").headers["X-Tenant"].should eq "42"
     mounted = AC::Composition.new([AC::Composition::Placement.new(controller, "/composition/automatic-mount")], false)
-    mounted.route_handler.isolate_path_params?.should be_true
     upstream.next = mounted.handler
     HotTopic.new(upstream).get("/composition/automatic-mount?tenant_id=42").headers["X-Tenant"].should eq "42"
   end
@@ -1087,13 +1089,12 @@ end
 
 {% if LuckyRouter::Matcher(Int32).has_method?(:compile) %}
   describe "compiled composition handlers" do
-    it "compiles direct composition handlers on their first non-static request" do
+    it "compiles direct composition handlers on their first request" do
       handler = CompositionHost.handler
       handler.route_handler.compiled?.should be_false
       client = HotTopic.new(handler)
       client.get("/composition/host/auth/token").status_code.should eq 200
-      # This exact route uses AC's allocation-free static lookup.
-      handler.route_handler.compiled?.should be_false
+      handler.route_handler.compiled?.should be_true
       client.get("/composition/host/auth/unknown").status_code.should eq 404
       handler.route_handler.compiled?.should be_true
       client.get("/composition/host/auth/token").body.should eq %q("/composition/host/auth/token")

@@ -25,11 +25,11 @@ end
 describe ActionController::Router::RouteHandler do
   it "replaces upstream path bindings on a static match while preserving them on a miss" do
     handler = ActionController::Router::RouteHandler.new
-    handler.isolate_path_params = true
     handler.add_route("GET", "/static", {route_action, false})
+    handler.add_route("GET", "/upstream/:id", {route_action, false})
     context = route_context("/static")
-    upstream = {"id" => "upstream"}
-    context.route_params = upstream
+    handler.search_route("GET", "/upstream/upstream", context).should_not be_nil
+    upstream = context.route_params
     handler.search_route("GET", "/missing", context).should be_nil
     context.route_params.should eq({"id" => "upstream"})
     handler.search_route("GET", "/static", context).should_not be_nil
@@ -59,6 +59,19 @@ describe ActionController::Router::RouteHandler do
     matched.try(&.[0].call(context, false))
     context.response.headers["X-Route"].should eq "dynamic"
     context.route_params.should eq({"id" => "42"})
+  end
+
+  it "keeps a second trailing slash in a static route distinct" do
+    handler = ActionController::Router::RouteHandler.new
+    handler.add_route("GET", "/trailing", {marked_route("one"), false})
+    handler.add_route("GET", "/trailing//", {marked_route("two"), false})
+
+    {"/trailing" => "one", "/trailing/" => "one", "/trailing//" => "two"}.each do |path, expected|
+      context = route_context(path)
+      action, head = handler.search_route("GET", path, context).should_not be_nil
+      action.call(context, head)
+      context.response.headers["X-Route"].should eq(expected)
+    end
   end
 
   it "backs out of a static branch that fails deeper in the path" do
@@ -150,20 +163,20 @@ describe ActionController::Router::RouteHandler do
     router.route_handler.search_route("DELETE", "/resource", route_context("/resource", "DELETE")).should be_nil
   end
 
-  it "replaces existing route params for a dynamic hit but leaves them on a static hit" do
+  it "replaces existing route params on dynamic and static hits" do
     handler = ActionController::Router::RouteHandler.new
     handler.add_route("GET", "/items/new", {route_action, false})
     handler.add_route("GET", "/items/:id", {route_action, false})
     context = route_context("/items/42")
+    handler.search_route("GET", "/items/original", context).should_not be_nil
     original = context.route_params
-    original["sentinel"] = "original"
 
     handler.search_route("GET", "/items/42", context).should_not be_nil
     context.route_params.should eq({"id" => "42"})
-    context.route_params.same?(original).should be_false
+    original.should eq({"id" => "original"})
 
     handler.search_route("GET", "/items/new", context).should_not be_nil
-    context.route_params.should eq({"id" => "42"})
+    context.route_params.should be_empty
   end
 
   it "matches a required capture after a multibyte static prefix" do

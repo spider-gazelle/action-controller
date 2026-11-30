@@ -85,23 +85,52 @@ require "./spec_helper"
       context.route_params.should eq({"id" => "7"})
     end
 
-    it "preserves upstream bindings on misses and isolates matched static routes" do
+    it "preserves upstream bindings on misses and clears them on static matches" do
       handler = AC::Router::RouteHandler.new
-      handler.isolate_path_params = true
       handler.add_route("GET", "/fixed", {compiled_action("fixed"), false})
       handler.add_route("GET", "/dynamic/:id", {compiled_action("dynamic"), false})
       handler.compile_routes
       context = compiled_context("/")
-      upstream = {"id" => "upstream"}
-      context.route_params = upstream
+      handler.search_route("GET", "/dynamic/upstream", context).should_not be_nil
+      upstream = context.route_params
       handler.search_route("GET", "/missing", context).should be_nil
-      context.route_params.same?(upstream).should be_true
+      context.route_params.should eq(upstream)
       handler.search_route("GET", "/dynamic/7", context).should_not be_nil
       context.route_params.should eq({"id" => "7"})
       handler.search_route("GET", "/fixed", context).should_not be_nil
       context.route_params.should be_empty
       upstream.should eq({"id" => "upstream"})
     end
+
+    {% if LuckyRouter.has_constant?(:CompiledParams) %}
+      it "exposes compiled parameters with hash-style reads and independent mutable copies" do
+        handler = AC::Router::RouteHandler.new
+        handler.add_route("GET", "/users/:id", {compiled_action("user"), false})
+        handler.add_route("GET", "/fixed", {compiled_action("fixed"), false})
+        context = compiled_context("/users/7")
+        context.route_params.should be_a(LuckyRouter::CompiledParams)
+        context.route_params.should be_empty
+
+        handler.search_route("GET", "/users/7", context).should_not be_nil
+        params = context.route_params
+        params.should be_a(LuckyRouter::CompiledParams)
+        params["id"]?.should eq("7")
+        params.fetch("missing", "default").should eq("default")
+        params.to_a.should eq([{"id", "7"}])
+
+        copy = params.to_h
+        copy["id"] = "changed"
+        context.route_params["id"].should eq("7")
+
+        handler.search_route("GET", "/users/8", context).should_not be_nil
+        context.route_params["id"].should eq("8")
+        context.route_params = params
+        context.route_params["id"].should eq("7")
+        handler.search_route("GET", "/fixed", context).should_not be_nil
+        context.route_params.should be_empty
+        params["id"].should eq("7")
+      end
+    {% end %}
 
     it "serves compiled optional, glob, encoded, HEAD and deep routes" do
       router = CompiledLifecycleRouter.new

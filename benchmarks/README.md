@@ -141,8 +141,8 @@ Unescaped path segments use temporary byte views for String-key lookup. Only
 captures belonging to a successfully matched route become Strings; misses do
 not create segments or parameter hashes. Registration, validation, branch
 priority and method payloads remain with LuckyRouter. Paths containing `%` use
-its original decoder and matcher. Exact static routes still use the existing
-allocation-free route table before trie lookup.
+its original decoder and matcher. These historical measurements used
+ActionController's exact static table before trie lookup.
 
 ```sh
 crystal build --release benchmarks/router_lookup.cr -o /tmp/ac-router-lookup

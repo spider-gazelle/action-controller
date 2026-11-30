@@ -1,4 +1,4 @@
-require "./router_strategy"
+require "../src/action-controller"
 
 private def measure_lookup(name : String, handler, method : String, path : String, expected : Hash(String, String)?)
   context = HTTP::Server::Context.new(HTTP::Request.new(method, "/"), HTTP::Server::Response.new(IO::Memory.new))
@@ -23,7 +23,6 @@ private def measure_lookup(name : String, handler, method : String, path : Strin
 end
 
 handler = ActionController::Router::RouteHandler.new
-handler.isolate_path_params = true
 action = ->(context : HTTP::Server::Context, _head : Bool) { context }
 patterns = ["/app/static", "/app/:id", "/app/:account/nested/:id", "/files/*:rest", "/optional/?:id", "/space/a b"]
 patterns.concat((0...64).map { |i| "/fanout/#{i}/:id" })
