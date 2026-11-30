@@ -7,8 +7,8 @@ dependencies:
     version: ">= 0.4"
 
   lucky_router:
-    github: stakach/lucky_router
-    branch: perf/inline-compiled-params
+    github: luckyframework/lucky_router
+    branch: main
 
   exception_page:
     github: crystal-loot/exception_page
