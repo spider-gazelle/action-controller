@@ -109,6 +109,10 @@ collect every repetition of a name, and custom converters handle anything else. 
 [parameters](https://spider-gazelle.net/guides/parameters/) and
 [responses](https://spider-gazelle.net/guides/responses/).
 
+`route_params` returns read-only `LuckyRouter::CompiledParams`. It supports
+hash-style lookup, `fetch`, and iteration. Use `route_params.to_h` to make an
+independent mutable hash.
+
 ## OpenAPI
 
 The routes above describe themselves: paths, parameters, schemas for `Book` and

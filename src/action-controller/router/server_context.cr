@@ -1,16 +1,17 @@
 require "http/server"
+require "lucky_router"
 
 class HTTP::Server::Context
   # :nodoc:
   property controller_base : String?
-  # helper method for obtaining params extracted from the route path
-  property route_params : Hash(String, String) do
-    {} of String => String
-  end
 
-  # :nodoc:
-  # Keep empty path bindings lazy and avoid mutating an upstream handler's hash.
-  def reset_route_params : Nil
-    @route_params = nil
-  end
+  {% if LuckyRouter.has_constant?(:CompiledParams) %}
+    # Returns read-only path parameters. Use `to_h` for a mutable copy.
+    property route_params : LuckyRouter::CompiledParams = LuckyRouter::CompiledParams.new
+  {% else %}
+    # Path parameters from versions of LuckyRouter with hash-based matches.
+    property route_params : Hash(String, String) do
+      {} of String => String
+    end
+  {% end %}
 end

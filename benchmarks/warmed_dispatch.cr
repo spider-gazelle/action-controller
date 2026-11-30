@@ -1,4 +1,4 @@
-require "./router_strategy"
+require "../src/action-controller"
 require "http/client/response"
 
 # The same routes and filters are used for the original and mounted app.
