@@ -604,6 +604,9 @@ raises an error your controller can turn into a <code>400</code>:</p>
 collect every repetition of a name, and custom converters handle anything else. See
 <a href="https://spider-gazelle.net/guides/parameters/">parameters</a> and
 <a href="https://spider-gazelle.net/guides/responses/">responses</a>.</p>
+<p><code>route_params</code> returns read-only <code>LuckyRouter::CompiledParams</code>. It supports
+hash-style lookup, <code>fetch</code>, and iteration. Use <code>route_params.to_h</code> to make an
+independent mutable hash.</p>
 <h2><a id="open-api" class="anchor" href="#open-api">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
