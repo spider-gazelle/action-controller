@@ -1,3 +1,5 @@
+require "log"
+
 module ActionController
   # Manages the optional response execution context(s).
   #
@@ -117,25 +119,28 @@ module ActionController
     # to run a whole request in a controller/route bound context. The block is
     # **inlined** into the fiber spawned in the chosen context - the calling fiber
     # blocks on a channel until it completes, freeing it to handle other requests
-    # while the potentially CPU heavy work runs in parallel. Any error is
-    # propagated back to the calling fiber. Implemented as a macro so the body is
-    # not captured as a separate closure.
+    # while the potentially CPU heavy work runs in parallel. The worker starts
+    # with the calling fiber's log context and returns its final context along
+    # with any error. Implemented as a macro so the body is not captured as a
+    # separate closure.
     #
     # When execution contexts are disabled the block simply runs inline.
     macro offload(context = nil, &block)
       {% if ::ActionController::ExecutionContext::ENABLED %}
         # buffered (capacity 1) so the worker can hand back the result and return
         # its stack to the pool without waiting for a rendezvous.
-        %done = ::Channel(::Exception?).new(1)
+        %caller_log_context = ::Log.context
+        %done = ::Channel({::Exception?, ::Log::Context}).new(1)
         {% if context %}{{ context }}{% else %}::ActionController::ExecutionContext.response_context{% end %}.spawn do
+          ::Log.context = %caller_log_context
           {{ block.body }}
-          %done.send nil
+          %done.send(::Tuple.new(nil, ::Log.context))
         rescue %error
-          %done.send %error
+          %done.send(::Tuple.new(%error, ::Log.context))
         end
-        if %error = %done.receive
-          raise %error
-        end
+        %error, %worker_log_context = %done.receive
+        ::Log.context = %worker_log_context
+        raise %error if %error
       {% else %}
         {{ block.body }}
       {% end %}

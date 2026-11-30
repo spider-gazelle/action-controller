@@ -1,3 +1,4 @@
+require "log/spec"
 require "./spec_helper"
 
 # named context used by the specs below; with execution contexts it builds a real
@@ -24,6 +25,14 @@ class SpecContextController < ActionController::Base
     {% if ActionController::ExecutionContext::ENABLED %}SPEC_ACTION_CONTEXT << Fiber.current.execution_context.name{% end %}
     [1, 2, 3]
   end
+
+  @[AC::Route::GET("/logging")]
+  def logging(user_id : String? = nil) : Nil
+    request_id = ::Log.context.metadata[:request_id]?.try(&.raw).as?(String)
+    ::Log.context.set(action_request_id: request_id)
+    ::Log.context.set(user_id: user_id) if user_id
+    head :ok
+  end
 end
 
 # These specs run in both modes. Without execution contexts the configuration
@@ -49,9 +58,36 @@ describe ActionController::ExecutionContext do
     ran.should be_true
   end
 
-  it "propagates errors raised while serialising" do
-    expect_raises(Exception, "boom") do
-      ActionController::ExecutionContext.offload { raise "boom" }
+  it "propagates the log context when a worker raises" do
+    ::Log.with_context do
+      expect_raises(Exception, "boom") do
+        ActionController::ExecutionContext.offload do
+          ::Log.context.set(resource_id: "unserialisable")
+          raise "boom"
+        end
+      end
+      ::Log.context.metadata[:resource_id]?.try(&.raw).should eq("unserialisable")
+    end
+  end
+
+  it "shares log fields with the route worker and scopes them to the request" do
+    logger = AC::LogHandler.new(log: AC::LogHandler::Event.all)
+    logger.next = AC::SpecHelper.new.route_handler
+    request = ->(path : String) do
+      response = HTTP::Server::Response.new(IO::Memory.new)
+      logger.call(HTTP::Server::Context.new(HTTP::Request.new("GET", path), response))
+    end
+
+    ::Log.capture("action-controller", :info) do |logs|
+      request.call("/spec_context/logging?user_id=first-user")
+      inbound = logs.check("request log") { |entry| entry.data[:event]?.try(&.raw) == "request" }.entry
+      outbound = logs.check("response log") { |entry| entry.data[:event]?.try(&.raw) == "response" }.entry
+      outbound.context[:action_request_id]?.try(&.raw).should eq(inbound.context[:request_id].raw)
+      outbound.context[:user_id]?.try(&.raw).should eq("first-user")
+
+      request.call("/spec_context/logging")
+      outbound = logs.check("second response log") { |entry| entry.data[:event]?.try(&.raw) == "response" }.entry
+      outbound.context[:user_id]?.should be_nil
     end
   end
 
