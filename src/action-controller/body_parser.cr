@@ -77,20 +77,13 @@ module ActionController::BodyParser
     end
   end
 
-  def self.extract_form_data(request, content_type, params : HTTP::Params)
+  def self.extract_form_data(request, content_type)
     body = request.body
     return {nil, nil} unless body
 
     case CONTENT_TYPES[content_type]?
     when :url_encoded_form
-      # Add the form data to the request params
-      form_params = URI::Params.parse(body.gets_to_end)
-      form_params.each do |key, value|
-        values = params.fetch_all(key) || [] of String
-        values << value
-        params.set_all(key, values)
-      end
-      {nil, form_params}
+      {nil, URI::Params.parse(body.gets_to_end)}
     when :multipart_form
       files = {} of String => Array(FileUpload)
       form_params = URI::Params.new
@@ -118,12 +111,6 @@ module ActionController::BodyParser
           # This is some form data, add it to params
           form_params.add(part.name, part.body.gets_to_end)
         end
-      end
-
-      form_params.each do |key, value|
-        values = params.fetch_all(key) || [] of String
-        values << value
-        params.set_all(key, values)
       end
 
       files = nil if files.empty?

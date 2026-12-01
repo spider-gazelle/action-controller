@@ -219,6 +219,12 @@ describe AC::Route::Builder do
     result.body.should eq("3.14")
   end
 
+  it "gives form values precedence over query values when binding arguments" do
+    headers = HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}
+    result = client.post("/filtering/some_other_entry?float=1.0", headers: headers, body: "float=3.14")
+    result.body.should eq("3.14")
+  end
+
   it "should skip filters as expected" do
     result = client.get("/skipping_symbol")
     result.status_code.should eq 403
@@ -302,6 +308,52 @@ describe "uploaded file cleanup" do
     # temporary file the parser wrote must be gone by now
     paths.each do |path|
       File.exists?(path).should be_false
+    end
+  end
+end
+
+describe "request params and files" do
+  it "exposes query params when form fields and uploads are absent" do
+    request = HTTP::Request.new("GET", "/filtering/repeated?tag=one")
+    controller = Filtering.spec_instance(request)
+
+    controller.files.should be_nil
+    controller.form_data.should be_nil
+    controller.params.fetch_all("tag").should eq(["one"])
+  end
+
+  it "shares the parsed body regardless of which accessor runs first" do
+    body = <<-BODY
+      --AaB03x
+      Content-Disposition: form-data; name="caption"
+
+      body
+      --AaB03x
+      Content-Disposition: form-data; name="files"; filename="file1.txt"
+      Content-Type: text/plain
+
+      file contents
+      --AaB03x--
+      BODY
+    body = body.gsub("\n", "\r\n")
+
+    [true, false].each do |files_first|
+      headers = HTTP::Headers{"Content-Type" => "multipart/form-data; boundary=AaB03x"}
+      request = HTTP::Request.new("POST", "/filtering/upload_paths?caption=query", headers, body)
+      controller = Filtering.spec_instance(request)
+
+      begin
+        first_upload = files_first ? controller.files.try(&.["files"].first) : nil
+        controller.params.fetch_all("caption").should eq(["body", "query"])
+        controller.form_data.try(&.["caption"]).should eq("body")
+        controller.query_params.fetch_all("caption").should eq(["query"])
+        upload = controller.files.try(&.["files"].first).should_not be_nil
+        upload.filename.should eq("file1.txt")
+        upload.file.path.should eq(first_upload.file.path) if first_upload
+        controller.files.try(&.["files"].first.file.path).should eq(upload.file.path)
+      ensure
+        controller.__cleanup_uploads__
+      end
     end
   end
 end
@@ -420,8 +472,8 @@ describe "repeated query params" do
 
   it "reads repetitions from a form body, applying converter config to each element" do
     headers = HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}
-    result = client.post("/filtering/repeated/form", headers: headers, body: "tag=a&tag=b&level=1&level=0&flag=yes&flag=no")
-    result.body.should eq %(["a", "b"]|[Filtering::Flavour::Stale, Filtering::Flavour::Fresh]|[true, false])
+    result = client.post("/filtering/repeated/form?tag=c&tag=d", headers: headers, body: "tag=a&tag=b&level=1&level=0&flag=yes&flag=no")
+    result.body.should eq %(["a", "b", "c", "d"]|[Filtering::Flavour::Stale, Filtering::Flavour::Fresh]|[true, false])
     expect_raises(AC::Route::Param::ValueError, %(invalid parameter value for 'level' at index 0: "7")) do
       client.post("/filtering/repeated/form", headers: headers, body: "tag=a&level=7")
     end

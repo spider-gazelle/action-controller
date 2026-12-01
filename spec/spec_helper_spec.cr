@@ -10,7 +10,7 @@ describe "Context" do
 
   it "should spec #index the most verbose way" do
     # Instantiate the controller
-    users_controller = Users.spec_instance(HTTP::Request.new("GET", Users.base_route, headers: HTTP::Headers{
+    users_controller = Users.spec_instance(HTTP::Request.new("GET", "#{Users.base_route}?verbose=true", headers: HTTP::Headers{
       "Authorization" => "X",
     }))
 

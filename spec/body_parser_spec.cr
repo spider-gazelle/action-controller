@@ -2,26 +2,26 @@ require "./spec_helper"
 
 module ActionController::BodyParser
   describe ActionController::BodyParser do
-    it "should add url encoded data into params" do
+    it "parses url-encoded form fields separately from the query" do
       headers = HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}
       body = "home=Cosby&home=what&favorite+flavor=flies"
       request = HTTP::Request.new("POST", "/?home=test", headers, body)
 
-      files, form_data = ActionController::BodyParser.extract_form_data(request, "application/x-www-form-urlencoded", request.query_params)
+      files, form_data = ActionController::BodyParser.extract_form_data(request, "application/x-www-form-urlencoded")
       form_data = form_data.as(URI::Params)
       params = request.query_params
 
       params["home"].should eq("test")
-      params.fetch_all("home").should eq(["test", "Cosby", "what"])
+      params.fetch_all("home").should eq(["test"])
       form_data.fetch_all("home").should eq(["Cosby", "what"])
 
-      params["favorite flavor"].should eq("flies")
+      params["favorite flavor"]?.should be_nil
       form_data["favorite flavor"].should eq("flies")
 
       files.should be(nil)
     end
 
-    it "should add form data into params and file uploads into files" do
+    it "separates multipart form fields, query parameters, and file uploads" do
       headers = HTTP::Headers{"Content-Type" => "multipart/form-data; boundary=AaB03x"}
       body = <<-BODY
         --AaB03x
@@ -39,11 +39,11 @@ module ActionController::BodyParser
       body = body.gsub("\n", "\r\n")
 
       request = HTTP::Request.new("POST", "/?submit-name=test", headers, body)
-      files, form_data = ActionController::BodyParser.extract_form_data(request, "multipart/form-data", request.query_params)
+      files, form_data = ActionController::BodyParser.extract_form_data(request, "multipart/form-data")
 
       params = request.query_params
       params["submit-name"].should eq("test")
-      params.fetch_all("submit-name").should eq(["test", "Larry"])
+      params.fetch_all("submit-name").should eq(["test"])
       form_data.try(&.fetch_all("submit-name")).should eq(["Larry"])
 
       file = files.as(Hash(String, Array(FileUpload)))["files"][0]
@@ -52,7 +52,7 @@ module ActionController::BodyParser
       file.body.gets_to_end.should eq("... contents of file1.txt ...")
     end
 
-    it "should add form data subpart file uploads into files" do
+    it "parses nested multipart file uploads" do
       headers = HTTP::Headers{"Content-Type" => "multipart/form-data; boundary=AaB03x"}
       body = <<-BODY
         --AaB03x
@@ -81,11 +81,11 @@ module ActionController::BodyParser
       body = body.gsub("\n", "\r\n")
 
       request = HTTP::Request.new("POST", "/?submit-name=test", headers, body)
-      files, form_data = ActionController::BodyParser.extract_form_data(request, "multipart/form-data", request.query_params)
+      files, form_data = ActionController::BodyParser.extract_form_data(request, "multipart/form-data")
 
       params = request.query_params
       params["submit-name"].should eq("test")
-      params.fetch_all("submit-name").should eq(["test", "Larry"])
+      params.fetch_all("submit-name").should eq(["test"])
       form_data.try(&.fetch_all("submit-name")).should eq(["Larry"])
 
       files = files.as(Hash(String, Array(FileUpload)))

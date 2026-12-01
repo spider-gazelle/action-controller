@@ -185,7 +185,7 @@ describe "end to end requests and responses" do
 
   it "should return the available params in priority order" do
     result = client.post("/template_one/params/hello?testing=123&other=and&yes=no", headers: HTTP::Headers{"Content-Type" => "application/x-www-form-urlencoded"}, body: "acc=4&topic=%2A")
-    result.body.should eq("testing other yes yes acc topic")
-    result.headers["Values"].should eq("123 and hello no 4 *")
+    result.body.should eq("yes acc topic testing other yes")
+    result.headers["Values"].should eq("hello 4 * 123 and no")
   end
 end

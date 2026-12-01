@@ -109,6 +109,10 @@ collect every repetition of a name, and custom converters handle anything else. 
 [parameters](https://spider-gazelle.net/guides/parameters/) and
 [responses](https://spider-gazelle.net/guides/responses/).
 
+`params` provides a read-only view of path captures, form fields, and query
+parameters, in that order. Use `fetch_all` to get repeated values or
+`to_uri_params` to make an independent mutable copy.
+
 `route_params` returns read-only `LuckyRouter::CompiledParams`. It supports
 hash-style lookup, `fetch`, and iteration. Use `route_params.to_h` to make an
 independent mutable hash.

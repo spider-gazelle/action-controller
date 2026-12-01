@@ -526,7 +526,7 @@ class Users < ActionController::Base
   get "/", :index do
     head :unauthorized if request.headers["Authorization"]? != "X"
 
-    if params["verbose"] = "true"
+    if params["verbose"]? == "true"
       render json: [{name: "James", state: "NSW"}, {name: "Pavel", state: "VIC"}, {name: "Steve", state: "NSW"}, {name: "Gab", state: "QLD"}, {name: "Giraffe", state: "NSW"}]
     else
       render json: ["James", "Pavel", "Steve", "Gab", "Giraffe"]

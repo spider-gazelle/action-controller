@@ -1,6 +1,7 @@
 require "openssl/sha1"
 require "./body_parser"
 require "./json_buffer"
+require "./params"
 require "./responders"
 require "./session"
 require "./support"
@@ -210,66 +211,39 @@ abstract class ActionController::Base
   # parses the query params that were sent with the request
   delegate query_params, to: @__context__.request
 
-  @__params__ : URI::Params?
-
   # :nodoc:
   # set by the route when its body argument is raw, see `params`
   setter __raw_body__ : Bool = false
 
-  # parses all the params (query + route + body form data) and
-  # makes them available in one place
-  def params : URI::Params
-    if _params = @__params__
-      _params
-    else
-      _params = ActionController::Base.extract_params(@__context__)
-      # Add form data to params
-      ctype = request_content_type
-      # a raw body (`IO`, `Bytes`) reaches the action as it is, so a form isn't read from it
-      @__files__, @__form_data__ = ActionController::BodyParser.extract_form_data(request, ctype, _params) if ctype && !@__raw_body__
-      @__params__ = _params
-    end
-  end
-
-  # :nodoc:
-  # Extracts query and route params into a single `URI::Params` instance
-  def self.extract_params(context : HTTP::Server::Context) : URI::Params
-    params = URI::Params.new
-    # duplicate the query_params
-    qparams = context.request.query_params
-    qparams.each do |key, _|
-      params.set_all(key, qparams.fetch_all(key).dup)
-    end
-
-    # Add route params to the HTTP params
-    # giving preference to route params
-    context.route_params.each do |key, value|
-      values = params.fetch_all(key)
-      values.unshift value
-      params.set_all(key, values)
-    end
-
-    params
-  end
-
+  @__form_data_parsed__ = false
   @__form_data__ : URI::Params?
+  @__files__ : Hash(String, Array(ActionController::BodyParser::FileUpload))?
 
-  # returns any data that could be parsed from the request body.
-  #
-  # It will only attempt to parse the data if the appropriate content-type header is set
-  def form_data
-    return @__form_data__ if @__params__
-    params
+  # Exposes path, form, and query parameters in lookup order.
+  def params : ActionController::Params
+    ActionController::Params.new(route_params, form_data, query_params)
+  end
+
+  # Parsed form fields, if the request supplies form data.
+  def form_data : URI::Params?
+    parse_form_data
     @__form_data__
   end
 
-  @__files__ : Hash(String, Array(ActionController::BodyParser::FileUpload))? = nil
-
-  # returns any file provided in a multipart post
+  # Uploaded files, if the request supplies any.
   def files : Hash(String, Array(ActionController::BodyParser::FileUpload))?
-    return @__files__ if @__params__
-    params
+    parse_form_data
     @__files__
+  end
+
+  private def parse_form_data : Nil
+    return if @__form_data_parsed__
+    @__form_data_parsed__ = true
+
+    # Raw body arguments need the original request stream.
+    if !@__raw_body__ && request.body && (content_type = request_content_type)
+      @__files__, @__form_data__ = ActionController::BodyParser.extract_form_data(request, content_type)
+    end
   end
 
   # looks at the content type header for the media type
@@ -433,7 +407,7 @@ abstract class ActionController::Base
   # to a shared method keeps one copy of the logic in the binary.
 
   # :nodoc:
-  def self.__raise_param_error__(params : URI::Params, name : String, type : String) : NoReturn
+  def self.__raise_param_error__(params : ActionController::Params, name : String, type : String) : NoReturn
     if params.has_key?(name)
       raise ::AC::Route::Param::ValueError.new("invalid parameter value for '#{name}'", name, type)
     else
