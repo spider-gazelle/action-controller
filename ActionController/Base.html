@@ -312,6 +312,11 @@
       
     </li>
   
+  <li class=" " data-id="action-controller/ActionController/Params" data-name="actioncontroller::params">
+      <a href="../ActionController/Params.html">Params</a>
+      
+    </li>
+  
   <li class="parent " data-id="action-controller/ActionController/PromptMessage" data-name="actioncontroller::promptmessage">
       <a href="../ActionController/PromptMessage.html">PromptMessage</a>
       
@@ -562,28 +567,28 @@
   </h2>
   
     
-      <a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L11" target="_blank">
+      <a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L12" target="_blank">
         action-controller/base.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/composition.cr#L246" target="_blank">
+      <a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/composition.cr#L246" target="_blank">
         action-controller/composition.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/mcp/request_context.cr#L86" target="_blank">
+      <a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/mcp/request_context.cr#L86" target="_blank">
         action-controller/mcp/request_context.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/spec_helper.cr#L53" target="_blank">
+      <a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/spec_helper.cr#L53" target="_blank">
         action-controller/spec_helper.cr
       </a>
     
@@ -812,14 +817,14 @@
       <li class="entry-summary">
         <a href="#files%3AHash%28String%2CArray%28ActionController%3A%3ABodyParser%3A%3AFileUpload%29%29%7CNil-instance-method" class="signature"><strong>#files</strong> : Hash(String, Array(ActionController::BodyParser::FileUpload)) | Nil</a>
         
-          <div class="summary"><p>returns any file provided in a multipart post</p></div>
+          <div class="summary"><p>Uploaded files, if the request supplies any.</p></div>
         
       </li>
     
       <li class="entry-summary">
-        <a href="#form_data-instance-method" class="signature"><strong>#form_data</strong></a>
+        <a href="#form_data%3AURI%3A%3AParams%7CNil-instance-method" class="signature"><strong>#form_data</strong> : URI::Params | Nil</a>
         
-          <div class="summary"><p>returns any data that could be parsed from the request body.</p></div>
+          <div class="summary"><p>Parsed form fields, if the request supplies form data.</p></div>
         
       </li>
     
@@ -831,9 +836,9 @@
       </li>
     
       <li class="entry-summary">
-        <a href="#params%3AURI%3A%3AParams-instance-method" class="signature"><strong>#params</strong> : URI::Params</a>
+        <a href="#params%3AActionController%3A%3AParams-instance-method" class="signature"><strong>#params</strong> : ActionController::Params</a>
         
-          <div class="summary"><p>parses all the params (query + route + body form data) and makes them available in one place</p></div>
+          <div class="summary"><p>Exposes path, form, and query parameters in lookup order.</p></div>
         
       </li>
     
@@ -1124,7 +1129,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/composition.cr#L248" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/composition.cr#L248" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1161,7 +1166,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1037" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1011" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1199,7 +1204,7 @@ once per route; keep the body thin and put the work in a regular method:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1017" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L991" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1221,7 +1226,7 @@ once per route; keep the body thin and put the work in a regular method:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L868" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L842" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1246,7 +1251,7 @@ once per route; keep the body thin and put the work in a regular method:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1027" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1001" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1268,7 +1273,7 @@ once per route; keep the body thin and put the work in a regular method:</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L900" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L874" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1295,7 +1300,7 @@ no effect unless execution contexts are enabled (<code><a href="../ActionControl
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L46" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1321,7 +1326,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1055" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1029" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1347,7 +1352,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1058" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1032" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1369,7 +1374,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L900" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L874" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1385,7 +1390,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L50" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L51" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1406,7 +1411,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L881" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L855" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1428,7 +1433,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L900" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L874" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1444,7 +1449,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L97" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L98" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1466,7 +1471,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L900" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L874" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1488,7 +1493,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L900" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L874" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1510,7 +1515,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L900" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L874" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1532,7 +1537,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L943" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L917" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1555,7 +1560,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1045" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1019" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1571,7 +1576,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L66" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L67" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1587,7 +1592,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L58" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L59" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1608,7 +1613,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L924" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L898" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1641,7 +1646,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L173" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L174" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1662,7 +1667,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1074" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1048" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1683,7 +1688,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L168" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L169" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1704,7 +1709,7 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L200" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L201" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1719,35 +1724,34 @@ proxy headers, otherwise whether the connection is to a port <code><a href="../A
       
         <div class="doc">
           
-          <p>returns any file provided in a multipart post</p>
+          <p>Uploaded files, if the request supplies any.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L269" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L234" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="form_data-instance-method">
+    <div class="entry-detail" id="form_data:URI::Params|Nil-instance-method">
       <div class="signature">
         
-        def <strong>form_data</strong>
+        def <strong>form_data</strong> : URI::Params | Nil
 
-        <a class="method-permalink" href="#form_data-instance-method">#</a>
+        <a class="method-permalink" href="#form_data%3AURI%3A%3AParams%7CNil-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>returns any data that could be parsed from the request body.</p>
-<p>It will only attempt to parse the data if the appropriate content-type header is set</p>
+          <p>Parsed form fields, if the request supplies form data.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L260" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L228" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1769,29 +1773,28 @@ See <code><a href="../ActionController/MCPServer/RequestContext.html">ActionCont
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/mcp/request_context.cr#L89" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/mcp/request_context.cr#L89" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="params:URI::Params-instance-method">
+    <div class="entry-detail" id="params:ActionController::Params-instance-method">
       <div class="signature">
         
-        def <strong>params</strong> : URI::Params
+        def <strong>params</strong> : <a href="../ActionController/Params.html">ActionController::Params</a>
 
-        <a class="method-permalink" href="#params%3AURI%3A%3AParams-instance-method">#</a>
+        <a class="method-permalink" href="#params%3AActionController%3A%3AParams-instance-method">#</a>
       </div>
       
         <div class="doc">
           
-          <p>parses all the params (query + route + body form data) and
-makes them available in one place</p>
+          <p>Exposes path, form, and query parameters in lookup order.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L221" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L223" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1812,7 +1815,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L211" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L212" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1833,7 +1836,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L211" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L212" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1855,7 +1858,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L190" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L191" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1876,7 +1879,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L185" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1897,7 +1900,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L208" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1918,7 +1921,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L208" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1939,7 +1942,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L286" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L260" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1960,7 +1963,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L281" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L255" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1981,7 +1984,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L276" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L250" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2002,7 +2005,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1067" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1041" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2023,7 +2026,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L208" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2044,7 +2047,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L208" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2065,7 +2068,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L208" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2086,7 +2089,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L208" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L209" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2107,7 +2110,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L889" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L863" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2128,7 +2131,7 @@ makes them available in one place</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L195" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L196" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -2150,7 +2153,7 @@ If it’s fresh and we don’t need to generate anything, a reply of 304 Not Mod
       <br/>
       <div>
         
-          [<a href="https://github.com/spider-gazelle/action-controller/blob/69d766510e7cdbb4242366e6acebcdbffb48cfc6/src/action-controller/base.cr#L1101" target="_blank">View source</a>]
+          [<a href="https://github.com/spider-gazelle/action-controller/blob/d87043fcccb24c976a26de21bac13faf89496814/src/action-controller/base.cr#L1075" target="_blank">View source</a>]
         
       </div>
     </div>
