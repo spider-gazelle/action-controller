@@ -422,6 +422,13 @@ describe "Accept header parsing" do
     formats_for.call("application/json,   text/plain").should eq ["application/json", "text/plain"]
   end
 
+  it "drops types weighted q=0, which are not acceptable" do
+    formats_for.call("text/html;q=0, application/json").should eq ["application/json"]
+    formats_for.call("text/html; q=0.000, */*;q=0").should eq [] of String
+    formats_for.call("application/json;q=0.5, text/html;q=0.0").should eq ["application/json"]
+    formats_for.call("text/html;level=1;q=0, application/json").should eq ["application/json"]
+  end
+
   it "leaves whitespace around a semicolon alone" do
     # only `,` consumed trailing whitespace in the original regex based
     # implementation, so a type following `;` keeps its leading whitespace

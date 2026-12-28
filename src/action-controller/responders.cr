@@ -346,7 +346,8 @@ module ActionController::Responders
   # Every route that negotiates a content type runs this on every request, and
   # the regex plus the intermediate arrays it built dominated the cost.
   # Behaviour is unchanged, including that only a comma consumes the whitespace
-  # that follows it.
+  # that follows it. A type weighted `q=0` is not acceptable (RFC 9110
+  # §12.4.2), so it is dropped rather than negotiated for.
   def accepts_formats : Array(String)
     formats = [] of String
     accept = request.headers["Accept"]?
@@ -355,14 +356,22 @@ module ActionController::Responders
     start = 0
     index = 0
     size = accept.bytesize
+    pending = nil
 
     while index <= size
       byte = index == size ? 0_u8 : accept.byte_at(index)
       if index == size || byte == ';'.ord || byte == ','.ord
         token = accept.byte_slice(start, index - start)
-        formats << token if token.includes?('/')
+        if token.includes?('/')
+          formats << token
+          pending = formats.size - 1 unless token.includes?('=')
+        elsif pending && zero_qvalue?(token)
+          formats.delete_at(pending)
+          pending = nil
+        end
 
         comma = index != size && byte == ','.ord
+        pending = nil if comma
         index += 1
         if comma
           while index < size && accept.byte_at(index).unsafe_chr.ascii_whitespace?
@@ -376,6 +385,17 @@ module ActionController::Responders
     end
 
     formats
+  end
+
+  # Whether an `Accept` parameter token is a `q` weight of zero, in any of
+  # the spellings RFC 9110 §12.4.2 allows (`q=0`, `q=0.0`, `q=0.000`).
+  private def zero_qvalue?(token : String) : Bool
+    name, equals, value = token.partition('=')
+    return false if equals.empty?
+    return false unless name.strip.compare("q", case_insensitive: true) == 0
+
+    q = value.strip.to_f?
+    !q.nil? && q == 0.0
   end
 
   # :nodoc:
